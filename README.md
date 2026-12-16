@@ -4,7 +4,7 @@ Turn a Markdown outline into an editable `.pptx` presentation. Start with a `#` 
 
 **[Try it in your browser](https://markdown-ppt-converter.vercel.app/) · [English example](example/example.md) · [繁體中文範例](example/example-zh.md)**
 
-In the browser, open **Quick Example**, paste the outline into the editor and choose **Convert to PowerPoint**. You can also write your own outline or draft one with the optional [Markdown Presentation Creator](https://chat.openai.com/g/g-YiXZ7cBcg-markdown-presentation-creator). No AI account is needed to convert a file.
+In the browser, select **Quick Example → Use This Example → Convert to PowerPoint**. You can also write your own outline or draft one with the optional [Markdown Presentation Creator](https://chat.openai.com/g/g-YiXZ7cBcg-markdown-presentation-creator). No AI account is needed to convert a file.
 
 ## Quick start
 

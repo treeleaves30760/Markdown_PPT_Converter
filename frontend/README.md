@@ -1,36 +1,25 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Markdown to PowerPoint — browser app
 
-## Getting Started
+[Try the app](https://markdown-ppt-converter.vercel.app/) · [Local Python CLI and desktop apps](../README.md)
 
-First, run the development server:
+From `frontend/`, with Node.js 24 and npm:
 
-```bash
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit <http://localhost:3000>. Select **Quick Example → Use This Example → Convert to PowerPoint**. The example should download one editable, eight-slide `.pptx`. You can also paste the [Traditional Chinese example](../example/example-zh.md) for a seven-slide deck. Empty input or separators alone should show an error without a download.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The editor in `src/app/page.tsx` passes text to `src/lib/converter.tsx`. PptxGenJS creates the file in the browser; `writeFile()` starts the download. A Python service is not required. The web converter handles text slides, not remote image downloads.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Before submitting a change
 
-## Learn More
+```sh
+npm run lint
+npm audit --omit=dev
+npm run build
+npm start
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Repeat the two example conversions on the production build and open the decks to check titles and list items. Keep the lockfile in sync. The `image-size` override is scoped to PptxGenJS, which excludes that Node-only dependency from its browser entry. Revisit the override before using PptxGenJS on a server.

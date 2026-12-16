@@ -140,7 +140,7 @@ class MarkdownToPptConverter {
     }
   }
 
-  public async convert(): Promise<Blob> {
+  public async convert(): Promise<void> {
     let firstSlideCreated = false;
     const slides = this.mdContent.split('---');
 
@@ -192,7 +192,7 @@ class MarkdownToPptConverter {
       }
     }
 
-    return await this.presentation.writeFile() as unknown as Blob;
+    await this.presentation.writeFile();
   }
 }
 
