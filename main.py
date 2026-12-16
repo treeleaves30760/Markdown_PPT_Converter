@@ -1,12 +1,10 @@
 import sys
-from src.gui.pyqt_gui import Application as PyQtApplication
-from src.gui.tk_gui import Application as TkApplication
-from PyQt6.QtWidgets import QApplication
-import tkinter as tk
-import ttkbootstrap as ttkb
 
 
 def run_pyqt_gui():
+    from PyQt6.QtWidgets import QApplication
+    from src.gui.pyqt_gui import Application as PyQtApplication
+
     app = QApplication(sys.argv)
     ex = PyQtApplication()
     ex.show()
@@ -14,6 +12,8 @@ def run_pyqt_gui():
 
 
 def run_tk_gui():
+    from src.gui.tk_gui import Application as TkApplication
+
     app = TkApplication()
     app.mainloop()
 

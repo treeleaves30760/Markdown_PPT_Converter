@@ -1,57 +1,60 @@
 # Markdown to PowerPoint Converter
 
-This project converts Markdown files to PowerPoint presentations.
-You can use this [GPTs](https://chat.openai.com/g/g-YiXZ7cBcg-markdown-presentation-creator) to generate the base of the Markdown file.
+Turn a Markdown outline into an editable `.pptx` presentation. Start with a `#` cover, put `---` between slides, and use `##` headings and `-` bullets for the content.
 
-## Installation
+**[Try it in your browser](https://markdown-ppt-converter.vercel.app/) · [English example](example/example.md) · [繁體中文範例](example/example-zh.md)**
 
-Follow these steps to set up a Python virtual environment and install the required packages:
+In the browser, open **Quick Example**, paste the outline into the editor and choose **Convert to PowerPoint**. You can also write your own outline or draft one with the optional [Markdown Presentation Creator](https://chat.openai.com/g/g-YiXZ7cBcg-markdown-presentation-creator). No AI account is needed to convert a file.
 
-1. Clone this repository:
+## Quick start
 
-    ```bash
-    git clone https://github.com/treeleaves30760/Hackmd_PPT_Converter
-    cd Hackmd_PPT_Converter
-    ```
+For local conversion, use a fresh Python 3.11+ environment. From a terminal:
 
-2. Install the required packages:
+```sh
+git clone https://github.com/treeleaves30760/Markdown_PPT_Converter.git
+cd Markdown_PPT_Converter
+python -m pip install -r requirements-core.txt
+python -m src.converter example/example.md -o demo.pptx
+```
 
-    ```bash
-    conda create -n hackmd_ppt python==3.11.8 -y
-    conda activate hackmd_ppt
-    pip install -r requirements.txt
-    ```
+Open `demo.pptx`: it should contain eight slides, from **Artificial Intelligence: An Overview** to **Future Directions**. No GUI, Office installation or network connection is needed to run this command after installing dependencies.
 
-## Usage
+```sh
+python -m src.converter example/example-zh.md -o slides/intro.pptx
+python -m src.converter --help
+```
 
-### GUI
+The second example creates seven slides. The CLI reads UTF-8, creates missing output directories, and refuses to overwrite an existing file. Omit `-o` to create a `.pptx` next to the input. The offline CLI rejects image links rather than fetching them.
 
-If you want to use the GUI, you can run the GUI script:
+## Desktop apps
 
-- Windows:
+After installing the core dependencies, choose **one** interface:
 
-    ```bash
-    Start_GUI.bat
-    ```
+| Interface | Install | Run |
+|---|---|---|
+| PyQt | `python -m pip install PyQt6` | `python main.py` |
+| Tk | `python -m pip install ttkbootstrap` (requires Tk for your Python) | `python main.py --tk` |
 
-- Linux/macOS:
+Import a file or paste Markdown, then choose **Convert**. The older `Start_GUI.bat` and `Start_GUI.sh` launchers install the full `requirements.txt` environment instead.
 
-    ```bash
-    sh Start_GUI.sh
-    ```
-
-In the GUI, you can input the hackmd code into the textarea, then press the convert button to generate the PPT.
-
-### API
-
-You can import the converter.py:
+## Python API
 
 ```python
 from src.converter.converter import MarkdownToPptConverter
 
-converter = MarkdownToPptConverter('', 'example.pptx', mode=1)
-converter.convert('example.md')
+converter = MarkdownToPptConverter('example/example.md', 'example.pptx', mode=1)
+converter.convert()
 ```
+
+Pass the source path to the constructor, not to `convert()`. For a string, omit `mode=1`: `MarkdownToPptConverter('# Title', 'title.pptx').convert()`. Unlike the CLI, `convert()` can replace an existing output file. The desktop and Python interfaces can download embedded images; only use trusted input with them.
+
+## Tests
+
+```sh
+python -m unittest discover -s test -p test_converter.py
+```
+
+To run the full suite including the two Flask entry points and desktop callbacks, install Flask, PyQt6 and ttkbootstrap, then run `python -m unittest discover -s test`. The tests use local examples and temporary output files.
 
 ## Build Instructions
 
@@ -73,20 +76,20 @@ To create standalone executables for Windows and macOS, follow these steps:
    - For Windows: Create a .ico file
    - For macOS: Create a .icns file
 
-2. Update the `build_release.py` script in the project root with the correct paths to your icon files.
+2. Update the icon paths in `build/build_release.py`. Run the following commands from the repository root.
 
 3. To build the application:
 
    - On Windows:
 
      ```bash
-     python build_release.py
+     python build/build_release.py
      ```
 
    - On macOS:
 
      ```bash
-     python build_release.py
+     python build/build_release.py
      ```
 
 4. The executable will be created in the `dist` folder.

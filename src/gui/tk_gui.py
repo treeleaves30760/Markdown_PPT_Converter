@@ -83,18 +83,22 @@ class Application(ttkb.Window):
             "Enter the name of the output PPTX file:",
             initialvalue="output.pptx",
         )
-        if "pptx" not in output_filename:
+        if not output_filename:
+            return
+        if not output_filename.lower().endswith(".pptx"):
             output_filename += ".pptx"
-        if output_filename:
-            Converter = converter.MarkdownToPptConverter(
-                md_content, output_filename)
-            self.progress["value"] = 50
-            Converter.convert()
-            self.progress["value"] = 100
-            messagebox.showinfo(
-                "Conversion Completed",
-                f"File has been converted and saved as {output_filename}",
-            )
+        self.progress["value"] = 50
+        try:
+            converter.MarkdownToPptConverter(md_content, output_filename).convert()
+        except (OSError, ValueError) as exc:
+            self.progress["value"] = 0
+            messagebox.showerror("Conversion failed", str(exc))
+            return
+        self.progress["value"] = 100
+        messagebox.showinfo(
+            "Conversion Completed",
+            f"File has been converted and saved as {output_filename}",
+        )
 
     def open_output_folder(self):
         """

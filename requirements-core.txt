@@ -1,0 +1,3 @@
+# GUI-free CLI and Python API. The desktop and server dependencies stay separate.
+python-pptx==1.0.2
+requests>=2.32.4,<3
