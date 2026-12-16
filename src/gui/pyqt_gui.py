@@ -59,18 +59,22 @@ class Application(QMainWindow):
 
     def convert(self):
         md_content = self.textarea.toPlainText()
-        output_filename, ok = QFileDialog.getSaveFileName(
+        output_filename, _ = QFileDialog.getSaveFileName(
             self, "Save file", "", "PowerPoint files (*.pptx)"
         )
-        if ok:
-            Converter = converter.MarkdownToPptConverter(
-                md_content, output_filename)
-            self.progress.setValue(50)  # Simulating a step in the conversion
-            Converter.convert()
-            self.progress.setValue(100)
-            QMessageBox.information(
-                self, "Conversion Completed", f"File has been converted and saved as {output_filename}"
-            )
+        if not output_filename:
+            return
+        self.progress.setValue(50)
+        try:
+            converter.MarkdownToPptConverter(md_content, output_filename).convert()
+        except (OSError, ValueError) as exc:
+            self.progress.setValue(0)
+            QMessageBox.critical(self, "Conversion failed", str(exc))
+            return
+        self.progress.setValue(100)
+        QMessageBox.information(
+            self, "Conversion Completed", f"File has been converted and saved as {output_filename}"
+        )
 
     def open_output_folder(self):
         output_folder_path = os.path.abspath(os.getcwd())

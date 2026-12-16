@@ -1,11 +1,14 @@
-import markdown
-from pptx import Presentation
-from pptx.util import Inches, Pt
-from pptx.enum.shapes import MSO_SHAPE
-from html.parser import HTMLParser
 import re
-from src.utils.file_operations import open_file, download_image, ensure_directory_exists
-import os
+from html.parser import HTMLParser
+from pathlib import Path
+
+from src.utils.file_operations import download_image
+from pptx import Presentation
+from pptx.util import Inches
+
+
+def _image_urls(line):
+    return re.findall(r"!\[.*?\]\((.*?)\)", line) + re.findall(r'<img src="(.*?)"', line)
 
 
 class MyHTMLParser(HTMLParser):
@@ -30,14 +33,24 @@ class MarkdownToPptConverter:
         Convert markdown content to PowerPoint presentation.
         The markdown content can be provided as a string or a file path.
         """
-        # Initialize presentation
+        presentation = self.build_presentation()
+        destination = Path(self.ppt_file)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        presentation.save(str(destination))
+        print(f"PowerPoint presentation created successfully at {destination}")
+
+    def build_presentation(self, *, allow_remote_images=True):
+        """Build the deck without changing the source path or writing the output."""
+        content = self.md_content
+        if self.mode == 1:
+            content = Path(content).read_text(encoding="utf-8-sig")
+
+        if not allow_remote_images and any(_image_urls(line) for line in content.splitlines()):
+            raise ValueError("The offline CLI does not fetch images. Remove image links first.")
+
         presentation = Presentation()
         first_slide_created = False
-        if self.mode == 1:
-            self.md_content = open_file(self.md_content) or ""
-
-        # Split markdown content by '---'
-        slides_md = self.md_content.split("---")
+        slides_md = content.split("---")
         for slide_md in slides_md:
             slide_md = slide_md.strip()
 
@@ -72,13 +85,14 @@ class MarkdownToPptConverter:
 
                 for line in content_lines:
                     line = line.strip()
-                    # Check Markdown or HTML image syntex
-                    image_urls = re.findall(r"!\[.*?\]\((.*?)\)", line) + re.findall(
-                        r'<img src="(.*?)"', line
-                    )
+                    image_urls = _image_urls(line)
                     for url in image_urls:
-                        # Download image and add to slide
+                        # Keep the policy at the I/O boundary, even if parsing changes.
+                        if not allow_remote_images:
+                            raise ValueError("The offline CLI does not fetch images.")
                         image_stream = download_image(url)
+                        if image_stream is None:
+                            raise ValueError("Could not load an image from the Markdown input.")
                         slide.shapes.add_picture(
                             image_stream, Inches(1), Inches(1), width=Inches(4)
                         )
@@ -97,15 +111,9 @@ class MarkdownToPptConverter:
                         p.text = line
                         p.level = 0
 
-        # Save presentation
-        output_dir = os.path.dirname(self.ppt_file)
-        if ensure_directory_exists(output_dir):
-            # Save presentation
-            presentation.save(self.ppt_file)
-            print(
-                f"PowerPoint presentation created successfully at {self.ppt_file}")
-        else:
-            print("Failed to create output directory. Presentation not saved.")
+        if not len(presentation.slides):
+            raise ValueError("No slides found in the Markdown input.")
+        return presentation
 
 
 # Example usage of the MarkdownToPptConverter

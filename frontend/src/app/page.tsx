@@ -91,35 +91,19 @@ export default function HomePage() {
   const [isExampleOpen, setIsExampleOpen] = useState(false)
 
   const convertToPPT = async () => {
-    if (!markdown.trim()) {
+    setStatus('')
+    if (!markdown.split('---').some(slide => slide.trim())) {
       setError('Please enter some markdown content')
       return
     }
 
     setLoading(true)
     setError('')
-    setStatus('Converting...')
 
     try {
       const converter = new MarkdownToPptConverter(markdown)
-      const pptxContent = await converter.convert()
-      
-      const blob = new Blob([pptxContent], { 
-        type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
-      })
-      
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = 'presentation.pptx'
-      a.style.display = 'none'
-      document.body.appendChild(a)
-      
-      setTimeout(() => {
-        document.body.removeChild(a)
-        URL.revokeObjectURL(url)
-      }, 100)
-      
+      // PptxGenJS writeFile triggers the browser download itself.
+      await converter.convert()
       setStatus('Conversion successful!')
     } catch (err) {
       if (err instanceof Error) {
@@ -134,6 +118,8 @@ export default function HomePage() {
   }
 
   const applyExample = () => {
+    setError('')
+    setStatus('')
     setMarkdown(exampleMarkdown)
   }
 
@@ -179,6 +165,7 @@ export default function HomePage() {
           {/* Example Section */}
           <div className="mb-6">
             <button
+              aria-expanded={isExampleOpen}
               onClick={() => setIsExampleOpen(!isExampleOpen)}
               className="w-full flex items-center justify-between text-lg font-semibold text-gray-900 mb-2 hover:text-blue-600 transition-colors"
             >
@@ -220,7 +207,11 @@ export default function HomePage() {
               className="w-full h-[43vh] p-4 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               placeholder="Enter your markdown here..."
               value={markdown}
-              onChange={(e) => setMarkdown(e.target.value)}
+              onChange={(e) => {
+                setMarkdown(e.target.value)
+                setError('')
+                setStatus('')
+              }}
             />
           </div>
 
